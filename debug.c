@@ -68,10 +68,10 @@ int disassembleInstruction(Chunk* chunk, int offset) {
   printf("%04d ", offset);
 //> show-location
   if (offset > 0 &&
-      chunk->lines[offset] == chunk->lines[offset - 1]) {
+      chunk->lines[offset].line == chunk->lines[offset - 1].line) {
     printf("   | ");
   } else {
-    printf("%4d ", chunk->lines[offset]);
+    printf("%4d ", chunk->lines[offset].line);
   }
 //< show-location
   

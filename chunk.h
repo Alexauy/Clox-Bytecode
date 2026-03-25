@@ -102,6 +102,11 @@ typedef enum {
 //< Methods and Initializers method-op
 } OpCode;
 //< op-enum
+typedef struct {
+  int offset;
+  int line;
+}LineStart;
+
 //> chunk-struct
 
 typedef struct {
@@ -110,11 +115,11 @@ typedef struct {
   int capacity;
 //< count-and-capacity
   uint8_t* code;
-//> chunk-lines
-  int* lines;
-//< chunk-lines
 //> chunk-constants
   ValueArray constants;
+  int lineCount;
+  int lineCapacity;
+  LineStart* lines;
 //< chunk-constants
 } Chunk;
 //< chunk-struct
@@ -131,6 +136,7 @@ void writeChunk(Chunk* chunk, uint8_t byte);
 //> write-chunk-with-line-h
 void writeChunk(Chunk* chunk, uint8_t byte, int line);
 //< write-chunk-with-line-h
+int getLine(Chunk* chunk, int instruction);
 //> add-constant-h
 int addConstant(Chunk* chunk, Value value);
 //< add-constant-h
