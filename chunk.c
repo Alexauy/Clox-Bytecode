@@ -68,10 +68,10 @@ void writeChunk(Chunk* chunk, uint8_t byte, int line) {
   lineStart->offset = chunk->count-1;
   lineStart->line = line;
 
-  for (int i = 0; i < chunk->lineCount; i++) {
+  /*for (int i = 0; i < chunk->lineCount; i++) {
     printf("lines[%d] = {offset: %d, line: %d}\n",
            i, chunk->lines[i].offset, chunk->lines[i].line);
-  }
+  }*/
 
 }
 

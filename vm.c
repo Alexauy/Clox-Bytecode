@@ -11,6 +11,8 @@
 #include <time.h>
 //< Calls and Functions vm-include-time
 
+#include <stdlib.h>
+
 //< vm-include-stdio
 #include "common.h"
 //> Scanning on Demand vm-include-compiler
@@ -72,7 +74,8 @@ static void runtimeError(const char* format, ...) {
     ObjFunction* function = frame->closure->function;
 //< Closures runtime-error-function
     size_t instruction = frame->ip - function->chunk.code - 1;
-    fprintf(stderr, "[line %d] in ", getLine(&function->chunk, instruction));
+    fprintf(stderr, "[line %d] in ", // [minus]
+            function->chunk.lines[instruction].line);
     if (function->name == NULL) {
       fprintf(stderr, "script\n");
     } else {
@@ -95,6 +98,11 @@ static void defineNative(const char* name, NativeFn function) {
 //< Calls and Functions define-native
 
 void initVM() {
+  //ADDED FOR CHALLENGE 15.3
+  vm.stackCapacity = 8;
+  vm.stack = (Value*)malloc(sizeof(Value) * vm.stackCapacity);
+  vm.stackTop = vm.stack;
+
 //> call-reset-stack
   resetStack();
 //< call-reset-stack
@@ -132,6 +140,9 @@ void initVM() {
 }
 
 void freeVM() {
+  //ADDED FOR CHALLENGE 15.3
+  free(vm.stack);
+
 //> Global Variables free-globals
   freeTable(&vm.globals);
 //< Global Variables free-globals
@@ -147,6 +158,25 @@ void freeVM() {
 }
 //> push
 void push(Value value) {
+  //ADDED FOR CHALLENGE 15.3
+  int currentSize = (int)(vm.stackTop - vm.stack);
+
+  if (currentSize >= vm.stackCapacity) {
+    Value* oldStack = vm.stack;
+
+    vm.stackCapacity *= 2;
+    //CHALLENGE 15.3, better output
+    printf("Resize stack to %d\n", vm.stackCapacity);
+
+    vm.stack = (Value*)realloc(vm.stack, sizeof(Value) * vm.stackCapacity);
+
+    vm.stackTop = vm.stack + currentSize;
+
+    for (int i = 0; i<vm.frameCount; i++) {
+      vm.frames[i].slots = vm.stack + (vm.frames[i].slots - oldStack);
+    }
+  }
+
   *vm.stackTop = value;
   vm.stackTop++;
 }
